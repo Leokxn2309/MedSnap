@@ -61,22 +61,33 @@ const notFound = () => new Response(
 
 export default async (req) => {
   const url = new URL(req.url);
-  const m = url.pathname.match(/^\/folge\/(\d+)/);
-  if (!m) return notFound();
-  const num = +m[1];
+  let rest;
+  try { rest = decodeURIComponent(url.pathname).replace(/^\/folge\//, '').replace(/\/$/, ''); } catch { return notFound(); }
+  if (!rest) return notFound();
 
   let episodes;
   try { episodes = await loadEpisodes(); } catch { return new Response('RSS-Feed nicht erreichbar', { status: 502 }); }
-  const ep = episodes.find(e => e.num === num);
+  // Zuordnung über den Titel-Slug (stabil). Ältere URLs mit Nummer (/folge/81-titel) werden weiter erkannt.
+  const bySlug = s => episodes.find(e => slugify(e.title) === s) || episodes.find(e => s.length >= 20 && slugify(e.title).startsWith(s));
+  let ep = bySlug(rest);
+  if (!ep) {
+    const legacy = rest.match(/^(\d+)-(.+)$/);
+    if (legacy) ep = bySlug(legacy[2]);
+    if (!ep && /^\d+$/.test(rest)) ep = episodes.find(e => e.num === +rest);
+  }
   if (!ep) return notFound();
+  const num = ep.num;
 
   const canonicalPath = episodePath(ep);
-  if (decodeURIComponent(url.pathname).replace(/\/$/, '') !== canonicalPath) {
+  if (rest !== canonicalPath.replace(/^\/folge\//, '')) {
     return Response.redirect(SITE + canonicalPath, 301);
   }
 
   const shared = await loadShared();
-  const blogText = (shared.blogPosts || {})[String(num)] || '';
+  // Blogtexte hängen an der festen GUID der Folge. Übergang: Solange noch kein Text per GUID gespeichert ist, gilt die alte Nummer.
+  const posts = shared.blogPosts || {};
+  const hasGuidKeys = Object.keys(posts).some(k => !/^\d+$/.test(k));
+  const blogText = posts[ep.guid] || (hasGuidKeys ? '' : posts[String(num)]) || '';
   const blog = renderBlog(blogText);
   const hasBlog = !!blog.html;
 

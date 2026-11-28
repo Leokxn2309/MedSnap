@@ -799,7 +799,7 @@ body.edit-mode nav{top:46px;}
     <div class="admin-section" id="tab-blog">
       <div class="admin-form">
         <p class="admin-hint" style="margin-bottom:10px;">Die Seite <code>/folge/…</code> entsteht für jede Folge automatisch aus dem RSS-Feed. Hier fügst du den ausführlichen Blogtext ein (z. B. aus dem Claude-Workflow). Format: <code>## Überschrift</code>, <code>### Frage</code> (unter einer Überschrift mit „Fragen/FAQ"), <code>- Liste</code>, <code>**fett**</code>. Optionale erste Zeile: <code>Schlagworte: Urologie, Prostata, …</code></p>
-        <div><label class="admin-label">Folgennummer</label><input type="number" id="blogNum" class="admin-input" placeholder="z.B. 64"></div>
+        <div><label class="admin-label">Folge auswählen</label><select id="blogEp" class="admin-input"><option value="">Folge wählen …</option></select></div>
         <div><label class="admin-label">Blogtext</label><textarea id="blogText" class="admin-input admin-textarea" style="min-height:260px;" placeholder="Schlagworte: …&#10;&#10;## Worum geht es?&#10;…"></textarea></div>
         <button class="admin-submit" id="saveBlog">Blogtext speichern</button>
         <div class="admin-success" id="successBlog">✓ Blogtext gespeichert!</div>
@@ -1171,7 +1171,7 @@ function epSlug(t){
   return String(t).toLowerCase().replace(/ä/g,'ae').replace(/ö/g,'oe').replace(/ü/g,'ue').replace(/ß/g,'ss')
     .replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,70).replace(/-+$/,'');
 }
-function epBlogPath(ep){ return `/folge/${ep.num}-${epSlug(ep.title)}`; }
+function epBlogPath(ep){ return `/folge/${epSlug(ep.title)}`; }
 
 // ── Fachgebiet-Erkennung ──
 const SPECIALTY_MAP = {
@@ -1452,22 +1452,37 @@ function showSuccess(id){
   setTimeout(()=>el.style.display='none',3000);
 }
 
-// ── Blogtext (Admin) ──
-document.getElementById('blogNum').addEventListener('input', function(){
-  const t=(sharedData.blogPosts||{})[String(this.value)]||'';
-  document.getElementById('blogText').value=t;
-  const ep=allEpisodes.find(e=>String(e.num)===String(this.value));
-  document.getElementById('blogLink').innerHTML=ep?`Seite: <a href="${epBlogPath(ep)}" target="_blank">${epBlogPath(ep)}</a>`:'';
-});
+// ── Blogtext (Admin): Texte hängen an der festen GUID der Folge, nicht an der Nummer ──
+const epKey = ep => ep.guid || ('num-'+ep.num);
+function fillBlogSelect(){
+  const sel = document.getElementById('blogEp');
+  if(!sel) return;
+  const keep = sel.value;
+  const posts = sharedData.blogPosts || {};
+  sel.innerHTML = '<option value="">Folge wählen …</option>' + allEpisodes.map(ep=>{
+    const t = String(ep.title).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');
+    return `<option value="${epKey(ep).replace(/"/g,'&quot;')}">${posts[epKey(ep)] ? '✓ ' : ''}${t.slice(0,80)}</option>`;
+  }).join('');
+  sel.value = keep;
+}
+function showBlogForSelection(){
+  const sel = document.getElementById('blogEp');
+  const ep = allEpisodes.find(e=>epKey(e)===sel.value);
+  document.getElementById('blogText').value = ep ? ((sharedData.blogPosts||{})[epKey(ep)]||'') : '';
+  document.getElementById('blogLink').innerHTML = ep ? `Seite: <a href="${epBlogPath(ep)}" target="_blank">${epBlogPath(ep)}</a>` : '';
+}
+document.getElementById('blogEp').addEventListener('change', showBlogForSelection);
+document.querySelector('[data-tab="blog"]').addEventListener('click', fillBlogSelect);
 document.getElementById('saveBlog').addEventListener('click', async ()=>{
-  const num=String(document.getElementById('blogNum').value).trim();
-  if(!num){alert('Bitte Folgennummer eingeben.');return;}
+  const key = document.getElementById('blogEp').value;
+  if(!key){alert('Bitte eine Folge auswählen.');return;}
   const posts={...(sharedData.blogPosts||{})};
   const text=document.getElementById('blogText').value.trim();
-  if(text) posts[num]=text; else delete posts[num];
+  if(text) posts[key]=text; else delete posts[key];
   sharedData.blogPosts=posts;
-  await saveSharedData({blogPosts:posts});
-  showSuccess('successBlog');
+  const ok = await saveSharedData({blogPosts:posts});
+  fillBlogSelect();
+  if(ok) showSuccess('successBlog');
 });
 
 // ── Submit Episode ──
@@ -1833,7 +1848,7 @@ function parseRssXml(xmlStr, rssUrl){
     const dur = fmtDuration(get('itunes\\:duration') || '');
 
     const img = getAttr('itunes\\:image','href') || channelImg;
-    return { num, title: get('title'), guest:'', desc, date: dateStr, duration: dur, spotify: link, apple:'', youtube:'', img };
+    return { num, guid: get('guid') || ('num-'+num), title: get('title'), guest:'', desc, date: dateStr, duration: dur, spotify: link, apple:'', youtube:'', img };
   });
 
   return { feedTitle, episodes };
@@ -1856,7 +1871,7 @@ async function fetchRssFeed(rssUrl){
         let num = item.itunes_episode ? parseInt(item.itunes_episode) : (data.items.length - i);
         const desc = stripHtml(item.description || item.content || '').slice(0, 400);
         const dateStr = item.pubDate ? item.pubDate.split(' ')[0] : '';
-        return { num, title: item.title||'', guest:'', desc, date: dateStr, duration: fmtDuration(item.itunes_duration||''), spotify: item.link||rssUrl, apple:'', youtube:'', img: item.itunes_image || item.thumbnail || '' };
+        return { num, guid: item.guid || ('num-'+num), title: item.title||'', guest:'', desc, date: dateStr, duration: fmtDuration(item.itunes_duration||''), spotify: item.link||rssUrl, apple:'', youtube:'', img: item.itunes_image || item.thumbnail || '' };
       });
       return { feedTitle: data.feed?.title || '', episodes };
     }

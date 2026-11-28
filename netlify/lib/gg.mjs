@@ -24,7 +24,8 @@ export function slugify(title) {
     .replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,70).replace(/-+$/,'');
 }
 
-export const episodePath = ep => `/folge/${ep.num}-${slugify(ep.title)}`;
+// URL hängt nur am Titel (nicht an der Nummer), damit sie stabil bleibt, wenn sich Nummern verschieben
+export const episodePath = ep => `/folge/${slugify(ep.title)}`;
 
 export async function loadEpisodes() {
   const res = await fetch(RSS_URL, { headers: { 'User-Agent': 'GlansGloria-Blog/1.0' } });
@@ -43,6 +44,7 @@ export async function loadEpisodes() {
     const img = (it.match(/<itunes:image[^>]*href="([^"]+)"/i) || [])[1] || channelImage;
     return {
       num,
+      guid: tag(it, 'guid') || `num-${num}`,
       title: stripHtml(tag(it, 'title')),
       desc: stripHtml(rawDesc),
       date,
