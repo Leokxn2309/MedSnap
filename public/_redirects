@@ -14,5 +14,4 @@
 # (Nur nötig wenn die Domain www.glansundgloria.de hat)
 # https://www.glansundgloria.de/* https://glansundgloria.de/:splat 301!
 
-# ── Fallback: alle unbekannten Pfade → Startseite (SPA) ──
-/*               /index.html      200
+# Kein Catch-All mehr: Unbekannte Pfade liefern jetzt echten Status 404 mit 404.html

@@ -45,7 +45,20 @@ export default async (req) => {
     try {
       const raw = await store.get(BLOB_KEY);
       let data = raw ? JSON.parse(raw) : {};
-      const only = new URL(req.url).searchParams.get('keys');
+      const params = new URL(req.url).searchParams;
+      // Leichter Modus für Besucher: Fotos als kurze, einzeln cachebare URLs statt Base64 im JSON
+      if (params.get('light') === '1') {
+        const v = s => { let h = 0; for (let i = 0; i < s.length; i += 97) h = (h * 31 + s.charCodeAt(i)) | 0; return (h >>> 0).toString(36) + s.length.toString(36); };
+        const P = '/.netlify/functions/guest-photo';
+        data.guests = (data.guests || []).map((g, i) => ({
+          name: g.name,
+          photoUrl: typeof g.photo === 'string' && g.photo.startsWith('data:') ? `${P}?i=${i}&v=${v(g.photo)}` : (g.photo || ''),
+        }));
+        for (const k of ['hostNils', 'hostLeo']) {
+          if (typeof data[k] === 'string' && data[k].startsWith('data:')) data[k] = `${P}?h=${k}&v=${v(data[k])}`;
+        }
+      }
+      const only = params.get('keys');
       if (only) { const ks = only.split(','); data = Object.fromEntries(Object.entries(data).filter(([k]) => ks.includes(k))); }
       console.log('GET erfolgreich, Daten:', JSON.stringify(data).slice(0, 200));
       return new Response(JSON.stringify(data), {
@@ -79,6 +92,14 @@ export default async (req) => {
       const existingRaw = await store.get(BLOB_KEY).catch(() => null);
       const existing = existingRaw ? JSON.parse(existingRaw) : {};
       const patch = await req.json();
+      // Schutz vor Datenverlust: leichte Daten (URLs statt Fotos) dürfen nie gespeichert werden
+      const bad = (Array.isArray(patch.guests) && patch.guests.some(g => !g || typeof g.photo !== 'string' || !g.photo.startsWith('data:')))
+        || ['hostNils', 'hostLeo'].some(k => typeof patch[k] === 'string' && patch[k].startsWith('/'));
+      if (bad) {
+        return new Response(JSON.stringify({ error: 'Ungültige Fotodaten – Speichern abgelehnt, bitte Seite neu laden.' }), {
+          status: 400, headers: { ...CORS, 'Content-Type': 'application/json' },
+        });
+      }
       const merged = { ...existing, ...patch };
       await store.set(BLOB_KEY, JSON.stringify(merged));
       console.log('POST erfolgreich gespeichert, Keys:', Object.keys(merged));
