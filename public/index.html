@@ -69,8 +69,9 @@
 <!-- Sitemap für Suchmaschinen -->
 <link rel="sitemap" type="application/xml" href="/sitemap.xml">
 
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="preload" href="/fonts/dm-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/bebas-neue-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/fonts/fonts.css">
 <style>
 *{margin:0;padding:0;box-sizing:border-box;}
 :root{
@@ -232,7 +233,7 @@ nav{position:sticky;top:0;z-index:200;background:rgba(255,255,255,0.96);backdrop
 .gallery{padding:5rem 2rem;background:var(--white);}
 .gallery-inner{max-width:1100px;margin:0 auto;}
 .gallery-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:4px;margin-top:2rem;border-radius:var(--radius);overflow:hidden;}
-.gallery-item{aspect-ratio:1;overflow:hidden;position:relative;background:#f0f0f0;cursor:pointer;}
+.gallery-item{display:block;aspect-ratio:1;overflow:hidden;position:relative;background:#f0f0f0;cursor:pointer;}
 .gallery-item img{width:100%;height:100%;object-fit:cover;transition:transform .3s;}
 .gallery-item:hover img{transform:scale(1.06);}
 .gallery-item-placeholder{width:100%;height:100%;display:flex;align-items:center;justify-content:center;background:var(--gray);color:var(--muted);}
@@ -678,25 +679,28 @@ body.edit-mode nav{top:46px;}
   <div class="legal-box">
     <button class="legal-close" onclick="document.getElementById('impressumOverlay').classList.remove('open')">✕</button>
     <h2>Impressum</h2>
-    <p>Angaben gemäß § 5 TMG</p>
+    <p>Angaben gemäß § 5 DDG</p>
 
-    <h3>Verantwortlich für den Inhalt</h3>
+    <h3>Anbieter</h3>
     <p>
-      Nils Labitzke &amp; Leonard Kühn<br>
-      <!-- ⚠ BITTE AUSFÜLLEN: Eure Adresse eintragen -->
-      [Straße und Hausnummer]<br>
-      [PLZ] [Stadt]<br>
-      Deutschland
+      Kühn, Leonard und Labitzke, Nils GbR<br>
+      <!-- ⚠ Laut § 5 DDG ist eine ladungsfähige Anschrift Pflicht – bitte hier ergänzen: Straße, PLZ, Ort -->
     </p>
+
+    <h3>Vertretungsberechtigte Gesellschafter</h3>
+    <p>Leonard Kühn und Nils Labitzke</p>
 
     <h3>Kontakt</h3>
     <p>
       E-Mail: <a href="mailto:info@glansundgloria.de">info@glansundgloria.de</a><br>
-      Instagram: <a href="https://instagram.com/glansundgloria" target="_blank">@glansundgloria</a>
+      Instagram: <a href="https://instagram.com/glansundgloria" target="_blank" rel="noopener">@glansundgloria</a>
     </p>
 
-    <h3>Verantwortlich für den Inhalt nach § 55 Abs. 2 RStV</h3>
-    <p>Nils Labitzke &amp; Leonard Kühn (Adressen s.o.)</p>
+    <h3>Verantwortlich für den Inhalt nach § 18 Abs. 2 MStV</h3>
+    <p>Leonard Kühn und Nils Labitzke (Anbieteradresse s. o.)</p>
+
+    <h3>Verbraucherstreitbeilegung</h3>
+    <p>Wir sind nicht bereit und nicht verpflichtet, an Streitbeilegungsverfahren vor einer Verbraucherschlichtungsstelle teilzunehmen.</p>
 
     <h3>Haftungsausschluss</h3>
     <p>Die Inhalte dieses Podcasts dienen ausschließlich der Information und ersetzen keine professionelle medizinische Beratung, Diagnose oder Behandlung. Bei gesundheitlichen Beschwerden wende dich bitte an eine Ärztin oder einen Arzt.</p>
@@ -713,16 +717,20 @@ body.edit-mode nav{top:46px;}
     <h2>Datenschutzerklärung</h2>
 
     <h3>1. Verantwortliche Stelle</h3>
-    <p>Nils Labitzke &amp; Leonard Kühn<br>
+    <p>Kühn, Leonard und Labitzke, Nils GbR, vertreten durch die Gesellschafter Leonard Kühn und Nils Labitzke<br>
     E-Mail: <a href="mailto:info@glansundgloria.de">info@glansundgloria.de</a></p>
 
     <h3>2. Welche Daten wir verarbeiten</h3>
-    <p>Diese Website erhebt von sich aus keine personenbezogenen Daten und setzt keine Tracking-Cookies oder Analyse-Tools ein.</p>
+    <p>Diese Website setzt keine Tracking-Cookies oder Analyse-Tools ein. Personenbezogene Daten verarbeiten wir nur in den folgenden Fällen.</p>
+    <p><strong>Server-Logfiles:</strong> Beim Aufruf der Seite verarbeitet unser Hosting-Anbieter technisch notwendige Daten (IP-Adresse, Datum und Uhrzeit, aufgerufene Seite, Browsertyp). Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO (berechtigtes Interesse an einem sicheren und stabilen Betrieb der Website).</p>
+    <p><strong>Schriftarten:</strong> Die verwendeten Schriftarten werden von unserem eigenen Server geladen. Es wird keine Verbindung zu Google-Servern aufgebaut.</p>
     <p><strong>Kontaktformular:</strong> Wenn du das Kontaktformular nutzt, werden dein Name, deine E-Mail-Adresse und deine Nachricht über unseren Hosting-Anbieter Netlify (Netlify Inc., USA) verarbeitet und per E-Mail an unser Postfach bei STRATO AG (Deutschland) zugestellt. Zum Schutz vor Spam setzen wir den Dienst Cloudflare Turnstile (Cloudflare, Inc., USA) ein. Dabei werden technische Daten wie deine IP-Adresse und Browserinformationen an Cloudflare übertragen, um zu prüfen, ob eine echte Person das Formular absendet (<a href="https://www.cloudflare.com/privacypolicy/" target="_blank">Datenschutzerklärung von Cloudflare</a>). Wir speichern die Nachricht nicht auf der Website selbst. Rechtsgrundlage ist Art. 6 Abs. 1 lit. b DSGVO (Bearbeitung deiner Anfrage) bzw. lit. f DSGVO (berechtigtes Interesse an der Beantwortung von Anfragen). Wir löschen die Daten, sobald deine Anfrage erledigt ist und keine gesetzlichen Aufbewahrungspflichten entgegenstehen.</p>
-    <p><strong>Lokaler Speicher (localStorage):</strong> Diese Website speichert Podcast-Daten lokal in deinem Browser (localStorage), um die Seite auch ohne Backend-Server zu betreiben. Diese Daten verlassen deinen Browser nicht und werden nicht an uns übermittelt.</p>
+    <p><strong>Lokaler Speicher (localStorage):</strong> Diese Website speichert technisch notwendige Daten (z. B. einen Zwischenspeicher der Seiteninhalte) lokal in deinem Browser. Diese Daten werden nicht an uns übermittelt (§ 25 Abs. 2 Nr. 2 TDDDG).</p>
+    <p><strong>Podcast-Feed:</strong> Zur Anzeige der Folgen rufen unsere Server den öffentlichen RSS-Feed unseres Podcast-Hosters (Spotify AB / Anchor) ab. Dabei werden keine Daten von dir übertragen.</p>
 
-    <h3>3. Externe Plattformen</h3>
-    <p>Diese Seite enthält Links zu externen Plattformen (Spotify, Apple Podcasts, YouTube, Instagram, TikTok, LinkedIn). Wenn du diese Links aufrufst, gelten die jeweiligen Datenschutzerklärungen der Anbieter. Wir haben keinen Einfluss auf die Datenerhebung durch diese Dienste.</p>
+    <h3>3. Externe Plattformen und Einbettungen</h3>
+    <p>Diese Seite enthält Links zu externen Plattformen (Spotify, Apple Podcasts, YouTube, Instagram, TikTok, LinkedIn). Erst wenn du diese Links aufrufst, gelten die jeweiligen Datenschutzerklärungen der Anbieter. Wir haben keinen Einfluss auf die Datenerhebung durch diese Dienste.</p>
+    <p><strong>Spotify-Player:</strong> Auf der Startseite und den Folgenseiten kann ein Player von Spotify (Spotify AB, Schweden) eingebettet sein. Sobald er geladen wird, stellt dein Browser eine Verbindung zu Servern von Spotify her, dabei wird u. a. deine IP-Adresse übermittelt und Spotify kann Cookies setzen (<a href="https://www.spotify.com/de/legal/privacy-policy/" target="_blank" rel="noopener">Datenschutzerklärung von Spotify</a>). Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO (berechtigtes Interesse an einer komfortablen Wiedergabe der Folgen).</p>
 
     <h3>4. Deine Rechte</h3>
     <p>Du hast gemäß DSGVO das Recht auf Auskunft, Berichtigung, Löschung, Einschränkung der Verarbeitung und Datenübertragbarkeit. Wende dich dazu an: <a href="mailto:info@glansundgloria.de">info@glansundgloria.de</a></p>
@@ -732,7 +740,7 @@ body.edit-mode nav{top:46px;}
     <p>Diese Website wird über <a href="https://www.netlify.com" target="_blank">Netlify</a> (Netlify Inc., USA) gehostet. Beim Aufruf der Seite können Server-Logs (IP-Adresse, Datum, Uhrzeit, aufgerufene Seite) entstehen. Weitere Informationen: <a href="https://www.netlify.com/privacy/" target="_blank">Netlify Privacy Policy</a>.</p>
 
     <h3>6. Änderungen</h3>
-    <p>Wir behalten uns vor, diese Datenschutzerklärung bei Bedarf anzupassen. Stand: Mai 2025.</p>
+    <p>Wir behalten uns vor, diese Datenschutzerklärung bei Bedarf anzupassen. Stand: Dezember 2026.</p>
   </div>
 </div>
 
@@ -996,7 +1004,7 @@ async function saveSharedData(patch) {
   try {
     const res = await fetch(SITE_DATA_URL, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'x-admin-pin': ADMIN_PIN },
+      headers: { 'Content-Type': 'application/json', 'x-admin-pin': sessionStorage.getItem('gg_admin_pin') || '' },
       body: JSON.stringify(patch),
       signal: AbortSignal.timeout(10000),
     });
@@ -1068,8 +1076,8 @@ document.getElementById('editSave').addEventListener('click', async ()=>{
 });
 
 // ── Admin PIN Protection ──
-// ⚠ PIN hier ändern (nur Ziffern, 4–6 Stellen empfohlen):
-const ADMIN_PIN = '4242';
+// Die PIN wird nur auf dem Server geprüft (Netlify-Variable ADMIN_PIN), nicht im Seitencode.
+if(sessionStorage.getItem('gg_admin_unlocked')==='1' && !sessionStorage.getItem('gg_admin_pin')) sessionStorage.removeItem('gg_admin_unlocked');
 
 function unlockAdmin(){
   sessionStorage.setItem('gg_admin_unlocked','1');
@@ -1102,10 +1110,16 @@ if(sessionStorage.getItem('gg_admin_unlocked')==='1'){
   document.getElementById('editToggle').style.display='flex';
 }
 
-function attemptPin(){
+async function attemptPin(){
   const entered = document.getElementById('pinInput').value;
   const errEl = document.getElementById('pinError');
-  if(entered === ADMIN_PIN){
+  let ok = false;
+  try {
+    const r = await fetch(SITE_DATA_URL + '?verify=1', { method:'POST', headers:{'x-admin-pin': entered}, body:'{}' });
+    ok = r.ok;
+  } catch {}
+  if(ok){
+    sessionStorage.setItem('gg_admin_pin', entered);
     errEl.style.display='none';
     unlockAdmin();
   } else {
@@ -1310,16 +1324,47 @@ document.getElementById('filterChips').addEventListener('click', e=>{
   renderEpisodes(document.getElementById('episodeSearch').value);
 });
 
+// Normalisieren: klein, ohne Akzente, ä→a (so findet „Schlafmedizin" auch „schlafmedizin", „Muller" auch „Müller")
+const norm = s => String(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/ß/g,'ss');
+const searchCache = new Map();
+function searchText(ep){
+  const blog = (sharedData.blogPosts || {})[ep.guid || ('num-'+ep.num)] || '';
+  const key = (ep.guid||ep.num) + '|' + blog.length + '|' + (ep.desc||'').length;
+  let h = searchCache.get(key);
+  if(h === undefined){
+    h = norm([ep.title, ep.guest, ep.desc, getEpisodeTags(ep).join(' '), blog].join(' '));
+    searchCache.set(key, h);
+  }
+  return h;
+}
+
+// Gast → Folgenseite: Namen im Folgentitel suchen (Titel wie Prof./Dr./med. werden ignoriert)
+const NAME_NOISE = new Set(['prof','dr','med','pd','dipl','apl','univ','habil','rer','nat','phil','mult','ing','dent','psych','von','van','de','der','den','zu']);
+function episodeForGuest(name){
+  const toks = norm(name).split(/[^a-z0-9]+/).filter(t => t.length > 1 && !NAME_NOISE.has(t));
+  if(!toks.length) return null;
+  const last = toks[toks.length-1];
+  let best = null, bestScore = 0;
+  for(const ep of allEpisodes){
+    const titleN = norm(ep.title), restN = norm((ep.guest||'') + ' ' + (ep.desc||''));
+    const inTitle = toks.filter(t => titleN.includes(t)).length;
+    const inRest = toks.filter(t => restN.includes(t)).length;
+    if(!(titleN.includes(last) || (restN.includes(last) && toks.length > 1 && inRest === toks.length))) continue;
+    const score = inTitle * 2 + inRest + (titleN.includes(last) ? 5 : 0);
+    if(score > bestScore){ bestScore = score; best = ep; }
+  }
+  return best;
+}
+
 function renderEpisodes(filter='', resetPagination=true){
   // allEpisodes is populated by initData() from RSS + manual episodes
   if(resetPagination) epVisible = EP_PAGE_SIZE;
 
   const q = filter.trim().toLowerCase();
+  // Themensuche: alle Suchwörter müssen vorkommen (Titel, Gast, Beschreibung, Fachgebiete, Blogtext/Schlagworte), Umlaute egal
+  const words = norm(q).split(/\s+/).filter(Boolean);
   let filtered = q
-    ? allEpisodes.filter(ep =>
-        (ep.title||'').toLowerCase().includes(q) ||
-        (ep.desc||'').toLowerCase().includes(q) ||
-        (ep.guest||'').toLowerCase().includes(q))
+    ? allEpisodes.filter(ep => { const h = searchText(ep); return words.every(w => h.includes(w)); })
     : allEpisodes.slice();
 
   // Tag-Filter anwenden
@@ -1368,10 +1413,13 @@ document.getElementById('showMoreBtn').addEventListener('click', ()=>{
 function renderGallery(){
   const guests = sharedData.guests && sharedData.guests.length ? sharedData.guests : LS.get('gg_guests', defaultGuests);
   const grid = document.getElementById('gallery-grid');
-  const items = guests.map(g=>`
-    <div class="gallery-item" title="${g.name||''}">
-      <img src="${g.photo||g.photoUrl}" alt="${g.name||'Gast'}" loading="lazy" decoding="async">
-    </div>`).join('');
+  const items = guests.map(g=>{
+    const ep = allEpisodes.length ? episodeForGuest(g.name||'') : null;
+    const img = `<img src="${g.photo||g.photoUrl}" alt="${g.name||'Gast'}" loading="lazy" decoding="async">`;
+    return ep
+      ? `<a class="gallery-item" href="${epBlogPath(ep)}" title="${g.name||''} – zur Folge">${img}</a>`
+      : `<div class="gallery-item" title="${g.name||''}">${img}</div>`;
+  }).join('');
   const isAdmin = sessionStorage.getItem('gg_admin_unlocked') === '1';
   const addBtn = isAdmin ? `<div class="gallery-add" onclick="document.querySelector('[data-tab=gallery]').click();document.getElementById('adminToggle').click()">
     <svg viewBox="0 0 24 24" width="28" height="28"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
@@ -1425,6 +1473,7 @@ async function initData(){
   renderLatest();
   renderEpisodes();
   renderFilterChips();
+  renderGallery(); // jetzt, wo die Folgen bekannt sind: Gastfotos mit Folgenseiten verknüpfen
   updateRssAdminStatus();
 }
 
@@ -2000,6 +2049,13 @@ function shareEp(title, url, text){
     if(e.target===e.currentTarget) e.currentTarget.classList.remove('open');
   });
 });
+// Direktlinks /#impressum und /#datenschutz (z. B. aus den Folgenseiten)
+function openLegalFromHash(){
+  const m = {'#impressum':'impressumOverlay','#datenschutz':'datenschutzOverlay'}[location.hash];
+  if(m) document.getElementById(m).classList.add('open');
+}
+openLegalFromHash();
+window.addEventListener('hashchange', openLegalFromHash);
 
 // ── Host Photos ──
 function loadHostPhotos(){

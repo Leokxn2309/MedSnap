@@ -82,10 +82,16 @@ export default async (req) => {
     const expected = process.env.ADMIN_PIN || '4242';
 
     if (!pin || pin !== expected) {
+      await new Promise(r => setTimeout(r, 800)); // Brute-Force bremsen
       return new Response(JSON.stringify({ error: 'Nicht autorisiert' }), {
         status: 401,
         headers: { ...CORS, 'Content-Type': 'application/json' },
       });
+    }
+
+    // PIN-Prüfung für die Anmeldung im Admin-Bereich (ändert nichts)
+    if (new URL(req.url).searchParams.get('verify') === '1') {
+      return new Response(JSON.stringify({ ok: true }), { headers: { ...CORS, 'Content-Type': 'application/json' } });
     }
 
     try {

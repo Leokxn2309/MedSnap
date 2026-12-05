@@ -157,8 +157,9 @@ ${blog.keywords.length ? `<meta name="keywords" content="${esc(blog.keywords.joi
 ${ep.img ? `<meta property="og:image" content="${esc(ep.img)}">` : ''}
 <meta name="twitter:card" content="summary_large_image">
 <script type="application/ld+json">${ld}</script>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="icon" href="/favicon.ico" sizes="any"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preload" href="/fonts/dm-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/fonts/fonts.css">
 <style>
 :root{--orange:#ffa547;--black:#141414;--gray:#F5F4F0;--muted:#6b6b6b;}
 *{box-sizing:border-box}body{margin:0;font-family:'DM Sans',system-ui,sans-serif;color:var(--black);background:#fff;line-height:1.7}
@@ -229,7 +230,7 @@ footer{background:var(--black);color:#bbb;text-align:center;padding:28px 16px;fo
   <div class="nav"><span>${older ? `<a href="${esc(episodePath(older))}">← Folge ${older.num}</a>` : ''}</span><span>${newer ? `<a href="${esc(episodePath(newer))}">Folge ${newer.num} →</a>` : ''}</span></div>
   <section class="more"><h2>Weitere Folgen</h2>${related.map(card).join('')}</section>
 </main>
-<footer>Glans &amp; Gloria · Dein Medizinpodcast · <a href="mailto:kontakt@glansundgloria.de">kontakt@glansundgloria.de</a><br>Die Inhalte ersetzen keine ärztliche Beratung. · <a href="/">Startseite</a></footer>
+<footer>Glans &amp; Gloria · Dein Medizinpodcast · <a href="mailto:info@glansundgloria.de">info@glansundgloria.de</a><br>Die Inhalte ersetzen keine ärztliche Beratung. · <a href="/">Startseite</a> · <a href="/#impressum">Impressum</a> · <a href="/#datenschutz">Datenschutz</a></footer>
 </body>
 </html>`;
 
