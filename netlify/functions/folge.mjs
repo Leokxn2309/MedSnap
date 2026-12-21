@@ -132,6 +132,8 @@ export default async (req) => {
     blog.spotify ? '' : findSpotify(ep).catch(() => ''),
   ]);
   const youtubeUrl = blog.youtube || autoYt;
+  // Rückfall ohne direkten Link: Suche im Kanal nach dem Gast bzw. dem Titelanfang
+  const ytQuery = (ep.title.includes('|') ? ep.title.split('|').pop() : ep.title.split(/\s+/).slice(0, 6).join(' ')).trim();
   const spotifyUrl = blog.spotify || autoSp || ep.link || '';
   const spotifyId = (spotifyUrl.match(/open\.spotify\.com\/(?:intl-[a-z]+\/)?episode\/([A-Za-z0-9]+)/) || [])[1] || '';
   const SP_ICON = '<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M12 2C6.477 2 2 6.477 2 12s4.477 10 10 10 10-4.477 10-10S17.523 2 12 2zm4.586 14.424a.622.622 0 01-.857.207c-2.348-1.435-5.304-1.76-8.785-.964a.622.622 0 11-.277-1.215c3.809-.87 7.076-.496 9.712 1.115a.623.623 0 01.207.857zm1.223-2.72a.778.778 0 01-1.072.257c-2.687-1.652-6.785-2.131-9.965-1.166a.778.778 0 01-.97-.518.779.779 0 01.519-.971c3.632-1.102 8.147-.568 11.234 1.326a.777.777 0 01.254 1.072zm.105-2.835C14.692 8.95 9.375 8.775 6.297 9.71a.935.935 0 11-.543-1.79c3.533-1.072 9.404-.865 13.115 1.338a.936.936 0 01-.954 1.611z"/></svg>';
@@ -223,7 +225,9 @@ footer{background:var(--black);color:#bbb;text-align:center;padding:28px 16px;fo
     : (ep.audio ? `<audio controls preload="none" src="${esc(ep.audio)}"></audio>` : '')}
   <div class="btns">
     ${spotifyUrl ? `<a class="btn btn-sp" href="${esc(spotifyUrl)}" target="_blank" rel="noopener">${SP_ICON}Folge auf Spotify anhören</a>` : ''}
-    ${youtubeUrl ? `<a class="btn btn-yt" href="${esc(youtubeUrl)}" target="_blank" rel="noopener">${YT_ICON}Folge auf YouTube anschauen</a>` : ''}
+    ${youtubeUrl
+      ? `<a class="btn btn-yt" href="${esc(youtubeUrl)}" target="_blank" rel="noopener">${YT_ICON}Folge auf YouTube anschauen</a>`
+      : `<a class="btn btn-yt" href="${esc('https://www.youtube.com/@GlansundGloria/search?query=' + encodeURIComponent(ytQuery))}" target="_blank" rel="noopener">${YT_ICON}Auf YouTube ansehen</a>`}
   </div>
   ${hasBlog ? '' : `<p class="lead">${esc(ep.desc)}</p>`}
   <article>
