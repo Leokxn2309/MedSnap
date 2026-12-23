@@ -806,6 +806,7 @@ body.edit-mode nav{top:46px;}
       <button class="admin-tab" data-tab="gallery">Gast-Foto</button>
       <button class="admin-tab" data-tab="latest">Neuste Folge</button>
       <button class="admin-tab" data-tab="blog">Blogtext</button>
+      <button class="admin-tab" data-tab="tags">Kategorien</button>
       <button class="admin-tab" data-tab="data">Daten</button>
     </div>
 
@@ -850,6 +851,29 @@ body.edit-mode nav{top:46px;}
         <button class="admin-submit" id="saveBlog">Blogtext speichern</button>
         <div class="admin-success" id="successBlog">✓ Blogtext gespeichert!</div>
         <p class="admin-hint" id="blogLink" style="margin-top:8px;"></p>
+      </div>
+    </div>
+
+    <!-- TAB: Kategorien -->
+    <div class="admin-section" id="tab-tags">
+      <div class="admin-form">
+        <p class="admin-hint" style="margin-bottom:10px;">Die Kategorien werden automatisch aus Titel, Beschreibung und den Blog-Schlagworten erkannt. Hier kannst du sie pro Folge von Hand festlegen. Manuell gesetzte Folgen (✎) behalten ihre Kategorien, die Automatik fasst sie nicht mehr an.</p>
+        <div><label class="admin-label">Folge auswählen</label><select id="tagEp" class="admin-input"><option value="">Folge wählen …</option></select></div>
+        <div id="tagBox" style="display:none;margin-top:12px;">
+          <p class="admin-hint" id="tagAuto" style="margin-bottom:8px;"></p>
+          <div class="filter-chips" id="tagChoices"></div>
+          <div style="display:flex;gap:8px;margin:10px 0;">
+            <input id="tagCustom" class="admin-input" placeholder="Eigene Kategorie hinzufügen …" style="flex:1;">
+            <button type="button" class="admin-tab" id="tagAdd">Hinzufügen</button>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button class="admin-submit" id="saveTags" style="width:auto;">Speichern</button>
+            <button type="button" class="admin-tab" id="resetTags">Zurück auf Automatik</button>
+          </div>
+          <div class="admin-success" id="successTags">✓ Kategorien gespeichert!</div>
+        </div>
+        <label class="admin-label" style="margin-top:18px;">Übersicht (zum Auswählen anklicken)</label>
+        <div id="tagOverview" style="max-height:260px;overflow:auto;border:1px solid #eee;border-radius:8px;"></div>
       </div>
     </div>
 
@@ -1237,49 +1261,90 @@ function epSlug(t){
 }
 function epBlogPath(ep){ return `/folge/${epSlug(ep.title)}`; }
 
-// ── Fachgebiet-Erkennung ──
+// ── Kategorien (Fachgebiete) ──
+// Stichwörter ohne Umlaute und klein geschrieben. Standard: Wortanfang ("herz" findet "Herzinfarkt", aber nicht "Scherz").
+// Ein "$" am Ende bedeutet: ganzes Wort ("ct$" findet "CT", aber nicht "Docteur").
 const SPECIALTY_MAP = {
   'Allgemeinmedizin':    ['allgemeinmed','hausarzt','hausarztpraxis','landarzt'],
-  'Anästhesiologie':     ['anästhesiol','anästhes','narkose','intensiv','icu'],
-  'Chirurgie':           ['chirurg','chirurgie','operati','op-saal','skalpell'],
-  'Dermatologie':        ['dermatolog','dermatologie','haut','psoriasis','akne','ekzem'],
-  'Endokrinologie':      ['endokrinolog','endokrinologie','diabetes','schilddrüse','insulin','hormon'],
-  'Gastroenterologie':   ['gastro','darm','leber','magen','koloskop','ced','colitis','morbus crohn','hepat'],
-  'Gynäkologie':         ['gynäkolog','gynäkologie','frauenarzt','geburtshilfe','schwangerschaft','uterus'],
-  'HNO':                 ['hno','hals','nasen','ohren','tonsill','hörsturz'],
-  'Infektiologie':       ['infektiolog','infektio','sepsis','antibiotik','erreger','infektion'],
-  'Kardiologie':         ['kardio','kardiolog','kardiologie','herz','ekg','herzinfarkt','koronar','rhythmusstörung'],
-  'Neurochirurgie':      ['neurochirurg','neurochirurgie','gehirn','wirbelsäule','schädel'],
-  'Neurologie':          ['neurolog','neurologie','schlaganfall','epileps','demenz','parkinson','multiple sklerose','ms ','migräne'],
-  'Notfallmedizin':      ['notfall','notaufnahme','reanimation','erste hilfe','rettungs','trauma'],
-  'Onkologie':           ['onkolog','onkologie','krebs','tumor','chemotherap','bestrahlung','metastas'],
+  'Anästhesiologie':     ['anasthes','narkose','schmerztherap','intensivmed','intensivstation'],
+  'Chirurgie':           ['chirurg','skalpell','operativ','roboterchirurg'],
+  'Dermatologie':        ['dermatolog','hautarzt','hautkrebs','haut$','psoriasis','akne','ekzem','neurodermitis','tattoo'],
+  'Endokrinologie':      ['endokrinolog','diabet','schilddruse','insulin','cortisol','hormon'],
+  'Gastroenterologie':   ['gastro','darm','leber$','magen','koloskop','colitis','crohn','hepat','ced$','mikrobiom'],
+  'Gynäkologie':         ['gynakolog','frauenarzt','geburtshilfe','schwangerschaft','brustkrebs','uterus','menopause'],
+  'HNO':                 ['hno$','hals-nasen','hals nasen','tonsill','horsturz','tinnitus','kehlkopf'],
+  'Infektiologie':       ['infektiolog','sepsis','antibiotik','erreger','virus','viren','pandemie','impfung'],
+  'Kardiologie':         ['kardio','herz','ekg$','koronar','rhythmusstor','bluthochdruck'],
+  'Neurochirurgie':      ['neurochirurg','hirntumor','schadel'],
+  'Neurologie':          ['neurolog','schlaganfall','epilep','demenz','parkinson','multiple sklerose','migrane','kopfschmerz','gehirn'],
+  'Notfallmedizin':      ['notfall','notaufnahme','reanimation','erste hilfe','rettungs','notarzt','trauma$'],
+  'Onkologie':           ['onkolog','krebs','tumor','chemotherap','bestrahlung','strahlentherap','metastas'],
   'Ophthalmologie':      ['ophthalmo','augenheilkunde','augenarzt','glaukom','katarakt','netzhaut'],
-  'Orthopädie':          ['orthopäd','orthopädie','gelenk','knie','hüfte','wirbel','bandscheibe','knochen','fraktur','arthroskop'],
-  'Pädiatrie':           ['pädiatr','pädiatrie','kinderheilkunde','kinder','neugeborene','impfung'],
-  'Pharmakologie':       ['pharmakolog','pharmakologie','medikament','wirkstoff','nebenwirkung','pharmazeutisch'],
-  'Psychiatrie':         ['psychiatr','psychiatrie','psychisch','depression','burnout','adhs','psychose','angststörung','zwang'],
-  'Radiologie':          ['radiolog','radiologie','mrt','ct','röntgen','ultraschall','bildgebung'],
-  'Rheumatologie':       ['rheumatolog','rheumatologie','rheuma','arthritis','lupus','autoimmun'],
-  'Schlafmedizin':       ['schlaf','schlafmed','schlaflabor','insomnie','schlafapnoe','narkolepsie'],
-  'Sportmedizin':        ['sportmed','sportarzt','leistungssport','marathon','verletzung','regeneration'],
-  'Urologie':            ['urolog','urologie','blase','niere','prostata','harnwege','urethra'],
-  'Ernährungsmedizin':   ['ernähr','diät','supplement','nutrition','mikronährstoff','übergewicht','adipositas'],
-  'Arbeitsmedizin':      ['arbeitsmed','arbeitsmedizin','berufskrankheit','burnout'],
+  'Orthopädie':          ['orthopad','gelenk','knie','hufte','bandscheibe','knochen','fraktur','arthroskop','kreuzband','tennisellenbogen','ruckenschmerz'],
+  'Pädiatrie':           ['padiatr','kinderheilkunde','kinderarzt','neugeboren','jugendliche'],
+  'Pharmakologie':       ['pharmakolog','pharmazie','polypharmazie','wirkstoff','arzneimittel','nebenwirkung','medikament'],
+  'Psychiatrie':         ['psychiatr','psychisch','depression','burnout','adhs','psychose','angststor','zwangsstor','suizid'],
+  'Radiologie':          ['radiolog','mrt$','ct$','rontgen','ultraschall','bildgebung','mammograph'],
+  'Rheumatologie':       ['rheuma','arthritis','lupus','autoimmun'],
+  'Schlafmedizin':       ['schlaf','insomnie','schlafapnoe','narkolepsie','nachtschicht'],
+  'Sportmedizin':        ['sportmed','sportarzt','leistungssport','marathon','sportverletzung','sport$','sportler','krafttraining','muskel','kopfball','fussball'],
+  'Urologie':            ['urolog','blase$','blasen','niere','prostata','harnwege','mannergesundheit'],
+  'Ernährungsmedizin':   ['ernahr','diat','supplement','nahrungsergan','mikronahrstoff','ubergewicht','adipositas','abnehm','lebensmittel','vitamin'],
+  'Arbeitsmedizin':      ['arbeitsmed','berufskrankheit','schichtarbeit','nachtschicht'],
+  'Medizinstudium':      ['medizinstudium','studium','physikum','famulatur','tms$','anki$','staatsexamen'],
+  'Umweltmedizin':       ['klimawandel','mikroplastik','pfas','umweltmed','leitungswasser'],
+  'Rechtsmedizin':       ['rechtsmedizin','forensisch','toxikolog'],
+  'Palliativmedizin':    ['palliativ','sterbebegleitung'],
+  'Transplantation':     ['organspende','transplantation','stammzell'],
 };
 
-function autoDetectTags(ep) {
-  const text = ((ep.title||'') + ' ' + (ep.desc||'') + ' ' + (ep.guest||'')).toLowerCase();
-  const found = [];
-  for (const [spec, kws] of Object.entries(SPECIALTY_MAP)) {
-    if (kws.some(kw => text.includes(kw))) found.push(spec);
+const normT = s => String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/ß/g,'ss');
+const kwRegexCache = {};
+function kwHit(text, kw){
+  let re = kwRegexCache[kw];
+  if(!re){
+    const exact = kw.endsWith('$');
+    const k = (exact ? kw.slice(0,-1) : kw).replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+    re = kwRegexCache[kw] = new RegExp('(^|[^a-z0-9])' + k + (exact ? '($|[^a-z0-9])' : ''));
   }
-  return found;
+  return re.test(text);
+}
+function epKey(ep){ return ep.guid || ('num-'+ep.num); }
+
+// Automatik: Titel und Blog-Schlagworte zählen stark, die Beschreibung nur schwach.
+// Mindestens 3 Punkte, höchstens 3 Kategorien, nur solche mit mindestens halber Punktzahl der besten.
+function autoDetectTags(ep) {
+  const title = normT(ep.title);
+  const rest  = normT((ep.guest||'') + ' ' + (ep.desc||''));
+  const blog  = (sharedData.blogPosts || {})[epKey(ep)] || '';
+  const sw    = normT((blog.match(/^\s*schlagworte\s*:\s*(.*)$/im) || [])[1] || '');
+  const scores = [];
+  for (const [spec, kws] of Object.entries(SPECIALTY_MAP)) {
+    let s = 0;
+    for (const kw of kws) {
+      if (kwHit(title, kw)) s += 3;
+      if (sw && kwHit(sw, kw)) s += 3;
+      if (kwHit(rest, kw)) s += 1;
+    }
+    if (sw && kwHit(sw, normT(spec))) s += 6;   // Fachgebiet steht ausdrücklich in den Schlagworten
+    if (s >= 3) scores.push([spec, s]);
+  }
+  scores.sort((a,b) => b[1]-a[1]);
+  const top = scores.length ? scores[0][1] : 0;
+  return scores.filter(x => x[1] >= top*0.5).slice(0,3).map(x => x[0]);
 }
 
+// Manuell festgelegte Kategorien (Admin → Kategorien) haben immer Vorrang. Eine leere Liste heißt: bewusst keine Kategorie.
+function manualTags(ep){
+  const t = sharedData.episodeTags || {};
+  const k = epKey(ep);
+  if (Array.isArray(t[k])) return t[k];
+  if (String(k).startsWith('num-') && Array.isArray(t[String(ep.num)])) return t[String(ep.num)];
+  return null;
+}
 function getEpisodeTags(ep) {
-  const manual = (sharedData.episodeTags || {})[String(ep.num)];
-  if (manual && manual.length) return manual;
-  return autoDetectTags(ep);
+  const m = manualTags(ep);
+  return m !== null ? m : autoDetectTags(ep);
 }
 
 // ── Render Episodes (with search + pagination) ──
@@ -1554,7 +1619,6 @@ function showSuccess(id){
 }
 
 // ── Blogtext (Admin): Texte hängen an der festen GUID der Folge, nicht an der Nummer ──
-const epKey = ep => ep.guid || ('num-'+ep.num);
 function fillBlogSelect(){
   const sel = document.getElementById('blogEp');
   if(!sel) return;
@@ -1586,6 +1650,91 @@ document.getElementById('saveBlog').addEventListener('click', async ()=>{
   if(ok) showSuccess('successBlog');
 });
 
+// ── Kategorien (Admin): pro Folge manuell festlegen, Schlüssel = feste Folgen-ID ──
+let tagDraft = new Set();
+const escAttr = s => String(s).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');
+function tagOptions(){
+  const s = new Set(Object.keys(SPECIALTY_MAP));
+  Object.values(sharedData.episodeTags || {}).forEach(a => (a||[]).forEach(t => s.add(t)));
+  tagDraft.forEach(t => s.add(t));
+  return [...s].sort((a,b) => a.localeCompare(b,'de'));
+}
+function renderTagChoices(){
+  document.getElementById('tagChoices').innerHTML = tagOptions().map(t =>
+    `<button type="button" class="filter-chip${tagDraft.has(t)?' active':''}" data-tag="${escAttr(t)}">${escAttr(t)}</button>`).join('');
+}
+function renderTagOverview(){
+  const box = document.getElementById('tagOverview');
+  if(!box) return;
+  box.innerHTML = allEpisodes.map(ep => {
+    const manual = manualTags(ep) !== null;
+    const tags = getEpisodeTags(ep);
+    return `<div class="tag-row" data-key="${escAttr(epKey(ep))}" style="display:flex;gap:10px;align-items:baseline;padding:8px 12px;border-bottom:1px solid #f0f0f0;cursor:pointer;font-size:13px;">
+      <span style="flex:1;min-width:0;">${manual?'✎ ':''}${escAttr(String(ep.title).slice(0,70))}</span>
+      <span style="color:${tags.length?'var(--orange-dark,#e08830)':'#bbb'};font-weight:600;white-space:nowrap;">${tags.length ? escAttr(tags.join(', ')) : 'keine'}</span>
+    </div>`;
+  }).join('');
+}
+function fillTagSelect(){
+  const sel = document.getElementById('tagEp');
+  if(!sel) return;
+  const keep = sel.value;
+  sel.innerHTML = '<option value="">Folge wählen …</option>' + allEpisodes.map(ep =>
+    `<option value="${escAttr(epKey(ep))}">${manualTags(ep)!==null?'✎ ':''}${escAttr(String(ep.title).slice(0,80))}</option>`).join('');
+  sel.value = keep;
+  renderTagOverview();
+}
+function showTagsForSelection(){
+  const ep = allEpisodes.find(e => epKey(e) === document.getElementById('tagEp').value);
+  document.getElementById('tagBox').style.display = ep ? 'block' : 'none';
+  if(!ep) return;
+  const m = manualTags(ep), auto = autoDetectTags(ep);
+  tagDraft = new Set(m !== null ? m : auto);
+  document.getElementById('tagAuto').textContent = 'Automatisch erkannt: ' + (auto.length ? auto.join(', ') : 'nichts') + (m !== null ? '  ·  Aktuell manuell festgelegt (✎)' : '  ·  Aktuell wird die Automatik verwendet');
+  renderTagChoices();
+}
+async function persistTags(ep, tagsOrNull){
+  const all = { ...(sharedData.episodeTags || {}) };
+  const k = epKey(ep);
+  if(tagsOrNull === null){ delete all[k]; if(String(k).startsWith('num-')) delete all[String(ep.num)]; }
+  else { all[k] = tagsOrNull; if(String(k).startsWith('num-')) delete all[String(ep.num)]; }
+  sharedData.episodeTags = all;
+  const ok = await saveSharedData({ episodeTags: all });
+  fillTagSelect();
+  renderFilterChips();
+  renderEpisodes(searchInput.value, false);
+  return ok;
+}
+document.getElementById('tagEp').addEventListener('change', showTagsForSelection);
+document.querySelector('[data-tab="tags"]').addEventListener('click', fillTagSelect);
+document.getElementById('tagChoices').addEventListener('click', e => {
+  const c = e.target.closest('.filter-chip'); if(!c) return;
+  const t = c.dataset.tag;
+  if(tagDraft.has(t)) tagDraft.delete(t); else tagDraft.add(t);
+  renderTagChoices();
+});
+document.getElementById('tagAdd').addEventListener('click', () => {
+  const inp = document.getElementById('tagCustom');
+  const t = inp.value.trim();
+  if(t){ tagDraft.add(t); inp.value = ''; renderTagChoices(); }
+});
+document.getElementById('tagOverview').addEventListener('click', e => {
+  const r = e.target.closest('.tag-row'); if(!r) return;
+  document.getElementById('tagEp').value = r.dataset.key;
+  showTagsForSelection();
+  document.getElementById('tagBox').scrollIntoView({behavior:'smooth', block:'nearest'});
+});
+document.getElementById('saveTags').addEventListener('click', async () => {
+  const ep = allEpisodes.find(e => epKey(e) === document.getElementById('tagEp').value);
+  if(!ep){ alert('Bitte eine Folge auswählen.'); return; }
+  if(await persistTags(ep, [...tagDraft])){ showSuccess('successTags'); showTagsForSelection(); }
+});
+document.getElementById('resetTags').addEventListener('click', async () => {
+  const ep = allEpisodes.find(e => epKey(e) === document.getElementById('tagEp').value);
+  if(!ep) return;
+  if(await persistTags(ep, null)){ showSuccess('successTags'); showTagsForSelection(); }
+});
+
 // ── Submit Episode ──
 document.getElementById('submitEpisode').addEventListener('click', async ()=>{
   const num=parseInt(document.getElementById('epNum').value);
@@ -1606,8 +1755,8 @@ document.getElementById('submitEpisode').addEventListener('click', async ()=>{
   const tagsRaw = document.getElementById('epTags').value.trim();
   const tagsParsed = tagsRaw ? tagsRaw.split(',').map(t=>t.trim()).filter(Boolean) : [];
   const newEpisodeTags = { ...(sharedData.episodeTags||{}) };
-  if(tagsParsed.length) newEpisodeTags[String(num)] = tagsParsed;
-  else delete newEpisodeTags[String(num)]; // Auto-Detection greift wieder
+  if(tagsParsed.length) newEpisodeTags['num-'+num] = tagsParsed;
+  else { delete newEpisodeTags['num-'+num]; delete newEpisodeTags[String(num)]; } // Automatik greift wieder
   sharedData.episodeTags = newEpisodeTags;
   // Save to shared backend + update in memory
   const manual = [...(sharedData.manualEpisodes || [])];
